@@ -1,0 +1,81 @@
+TUTORIAL SINGKAT: MEMBUAT APK GURU DAN SISWA DARI GITHUB
+(Gunakan LAPTOP dengan Chrome atau Edge. Tablet tidak cocok untuk langkah ini.)
+
+ISI FOLDER INI (jangan diubah)
+- guru.html               : aplikasi guru
+- siswa.html              : aplikasi siswa
+- .gitignore              : daftar berkas yang TIDAK boleh diunggah
+- .github/workflows/      : resep pembuatan APK otomatis
+- scripts/                : skrip pendukung
+- cadangan_copy_paste/    : salinan isi workflow, jika cara unggah folder gagal
+- BACA_DULU.txt           : tutorial ini
+
+KEYSTORE (sekolah.jks) TIDAK ADA DI FOLDER INI. Jangan pernah memasukkannya ke folder ini atau ke repositori.
+
+LANGKAH 1: Ekstrak
+Klik kanan file zip > Extract All. Buka folder hasilnya.
+
+LANGKAH 2: Buat repositori baru
+1. Buka github.com, login.
+2. Klik tanda + di pojok kanan atas > New repository.
+3. Repository name: apk-absen-tsm (bebas).
+4. Pilih PRIVATE (wajib).
+5. JANGAN centang "Add a README file".
+6. Klik Create repository.
+
+LANGKAH 3: Unggah isi folder
+1. Di halaman repositori, klik "uploading an existing file".
+2. Buka folder hasil ekstrak di laptop. Pilih SEMUA isinya (guru.html, siswa.html, .gitignore, folder .github, folder scripts).
+   Caranya: klik satu file, tekan Ctrl+A, lalu seret ke area unggah di browser.
+   Jika folder .github tidak terlihat di Explorer, aktifkan View > Show > Hidden items.
+   BACA_DULU.txt dan folder cadangan_copy_paste boleh diunggah atau dilewati.
+3. Tunggu sampai daftar file muncul, lalu klik Commit changes.
+
+LANGKAH 4: Cek hasilnya
+Pastikan di repositori terlihat:
+- folder .github, di dalamnya workflows, di dalamnya build-apk.yml
+- folder scripts, di dalamnya patch-android.sh
+- .gitignore, guru.html, siswa.html
+Jika folder .github atau scripts tidak ikut terunggah:
+  Klik "Add file" > "Create new file".
+  Ketik nama lengkap, misalnya .github/workflows/build-apk.yml
+  Buka cadangan_copy_paste\SALIN_build-apk.yml.txt dengan Notepad, salin semua, tempel di GitHub.
+  Commit. Lakukan hal yang sama untuk scripts/patch-android.sh dengan isi SALIN_patch-android.sh.txt.
+
+LANGKAH 5: Buat file keystore dalam bentuk teks (sekali saja)
+1. Ambil sekolah.jks dari Drive pribadi, simpan di folder khusus di laptop (bukan di folder ini).
+2. Buka PowerShell di folder itu (Shift + klik kanan > Open PowerShell window here).
+3. Jalankan perintah ini (ganti nama jika berbeda):
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("sekolah.jks")) | Set-Clipboard
+4. Teks sudah tersalin ke clipboard. Jangan dibagikan ke siapa pun.
+
+LANGKAH 6: Isi dua secret di GitHub
+1. Di repositori, buka Settings > Secrets and variables > Actions.
+2. Klik New repository secret, lalu:
+   Name: KS_B64     Secret: tempel isi clipboard (Ctrl+V), klik Add secret
+   Name: KS_PASS    Secret: password keystore, klik Add secret
+3. Nama harus persis, huruf besar semua.
+
+LANGKAH 7: Jalankan pembuatan APK
+1. Buka tab Actions. Jika muncul tombol hijau, klik "I understand..." / Enable.
+2. Pilih "Bangun APK" di kiri, klik Run workflow, lalu tombol hijau Run workflow.
+3. Tunggu 5 sampai 15 menit. Dua job (guru dan siswa) harus hijau.
+
+LANGKAH 8: Unduh APK
+Klik proses yang hijau, gulir ke bawah ke Artifacts, unduh APK-guru dan APK-siswa.
+Ekstrak zip-nya, lalu pakai app-release.apk. Ganti nama menjadi Guru_TSM.apk dan LKS_Siswa_TSM.apk.
+Pasang di tablet/HP: izinkan "Instal dari sumber ini" saat diminta.
+
+JIKA BUILD MERAH
+1. Klik job yang merah, lalu langkah "Siapkan keystore dari secret".
+2. Lihat baris "Alias yang ada di keystore". Jika alias bukan "sekolah":
+   tambahkan secret Name: KS_ALIAS, Secret: nama alias tersebut.
+3. Jika pesannya "Failed to read key" atau "Password salah", tambahkan secret:
+   Name: KS_KEYPASS, Secret: password kunci yang benar (bisa sama dengan KS_PASS).
+4. Setelah ubah secret, jalankan Run workflow lagi.
+5. Jika masih gagal, kirim ke Claude: nama langkah yang merah dan 30 baris terakhir log.
+
+PENTING
+- Simpan sekolah.jks dan password di Drive pribadi. Jika hilang, APK tidak bisa diperbarui.
+- Repositori harus tetap PRIVATE.
+- Jangan membuat repositori baru untuk pembaruan APK berikutnya. Nomor versi diambil dari nomor build, jadi APK baru bisa dipasang di atas APK lama hanya dari repositori yang sama.
